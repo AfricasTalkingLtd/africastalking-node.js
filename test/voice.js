@@ -148,6 +148,16 @@ describe('Voice', function () {
           .build()
           .should.equal(expected)
       })
+
+      it('escapes XML special characters in <Say> text', function () {
+        expected = responseTemplate +
+                    '<Say>Press 1 for Tom &amp; Jerry, 2 if you are &lt;18</Say>' +
+                    '</Response>'
+
+        response.say('Press 1 for Tom & Jerry, 2 if you are <18')
+          .build()
+          .should.equal(expected)
+      })
     })
 
     describe('play', function () {
@@ -229,6 +239,24 @@ describe('Voice', function () {
         expected = responseTemplate +
                 '<GetDigits numDigits="1" timeout="30" finishOnKey="#" ' +
                 'callbackUrl="https://myapp.com/callback"><Say>Hello there</Say></GetDigits>' +
+                '</Response>'
+
+        response.getDigits(child, options)
+          .build()
+          .should.equal(expected)
+      })
+
+      it('escapes a callbackUrl with a query string', function () {
+        child = {
+          say: { text: 'Enter your PIN' }
+        }
+        options = {
+          numDigits: 4,
+          callbackUrl: 'https://myapp.com/callback?session=1&step=pin'
+        }
+        expected = responseTemplate +
+                '<GetDigits numDigits="4" callbackUrl="https://myapp.com/callback?session=1&amp;step=pin">' +
+                '<Say>Enter your PIN</Say></GetDigits>' +
                 '</Response>'
 
         response.getDigits(child, options)
